@@ -10,14 +10,6 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
 let activeTargetInput = null;
 let calcExpression = '';
 let productCount = 2; // Default A and B
-const productColors = [
-  { name: 'indigo', text: 'text-indigo-400', bg: 'bg-indigo-500', border: 'hover:border-indigo-500', ring: 'focus:ring-indigo-900/30', focusBorder: 'focus:border-indigo-500' },
-  { name: 'emerald', text: 'text-emerald-400', bg: 'bg-emerald-500', border: 'hover:border-emerald-500', ring: 'focus:ring-emerald-900/30', focusBorder: 'focus:border-emerald-500' },
-  { name: 'violet', text: 'text-violet-400', bg: 'bg-violet-500', border: 'hover:border-violet-500', ring: 'focus:ring-violet-900/30', focusBorder: 'focus:border-violet-500' },
-  { name: 'amber', text: 'text-amber-400', bg: 'bg-amber-500', border: 'hover:border-amber-500', ring: 'focus:ring-amber-900/30', focusBorder: 'focus:border-amber-500' },
-  { name: 'rose', text: 'text-rose-400', bg: 'bg-rose-500', border: 'hover:border-rose-500', ring: 'focus:ring-rose-900/30', focusBorder: 'focus:border-rose-500' },
-  { name: 'cyan', text: 'text-cyan-400', bg: 'bg-cyan-500', border: 'hover:border-cyan-500', ring: 'focus:ring-cyan-900/30', focusBorder: 'focus:border-cyan-500' }
-];
 
 function vibrate(ms = 20) {
   if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -25,55 +17,109 @@ function vibrate(ms = 20) {
   }
 }
 
+function updateThemeUI(theme) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute('data-theme', theme);
+  const meta = document.getElementById('metaThemeColor');
+  if (meta) {
+    meta.setAttribute('content', theme === 'dark' ? '#0F0F0E' : '#F3F1EC');
+  }
+  const iconSun = document.getElementById('iconSun');
+  const iconMoon = document.getElementById('iconMoon');
+  if (iconSun && iconMoon) {
+    if (theme === 'dark') {
+      iconSun.classList.remove('hidden');
+      iconMoon.classList.add('hidden');
+    } else {
+      iconSun.classList.add('hidden');
+      iconMoon.classList.remove('hidden');
+    }
+  }
+}
+
+function initTheme() {
+  if (typeof document === 'undefined') return;
+  let theme = document.documentElement.getAttribute('data-theme') || 'dark';
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+    if (saved === 'light' || saved === 'dark') {
+      theme = saved;
+    }
+  } catch (e) {}
+  updateThemeUI(theme);
+}
+
+function toggleTheme() {
+  vibrate(10);
+  const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const next = current === 'dark' ? 'light' : 'dark';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('theme', next);
+    }
+  } catch (e) {}
+  updateThemeUI(next);
+  return next;
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTheme);
+  } else {
+    initTheme();
+  }
+}
+
 function addProduct() {
   vibrate(15);
   if (productCount >= 26) return; // Limit to Z
-  
+
   const char = String.fromCharCode(65 + productCount);
-  const color = productColors[productCount % productColors.length];
-  
   const card = document.createElement('div');
   card.id = `card${char}`;
-  card.className = `bg-slate-800/50 rounded-2xl p-5 border border-slate-700 transition-all ${color.border} group relative animate-scale-up`;
-  
+  card.className = 'paper-card p-5 relative animate-card-enter';
+
   card.innerHTML = `
-    <button type="button" onclick="removeProduct('${char}')" class="absolute top-4 right-4 text-slate-500 hover:text-red-400 transition-colors p-1" title="ลบสินค้า">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+    <button type="button" onclick="removeProduct('${char}')" aria-label="ลบสินค้า ${char}" title="ลบสินค้า"
+      class="btn-glass-icon absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-[var(--radius-pill)] text-ink-muted hover:text-[var(--danger-text)] transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
       </svg>
     </button>
-    <h2 class="font-bold mb-4 ${color.text} flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full ${color.bg}"></span>
-      สินค้า ${char}
+    <h2 class="text-[18px] font-medium mb-4 text-ink-primary flex items-center gap-2.5">
+      <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] bg-sunken text-ink-primary border border-[var(--line-hairline)]">${char}</span>
+      <span>สินค้า ${char}</span>
     </h2>
-    <div class="space-y-3">
+    <div class="space-y-4">
       <div>
-        <label for="price${char}" class="block text-xs font-semibold text-slate-400 mb-1 ml-1">ราคา สินค้า ${char}</label>
+        <label for="price${char}" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ราคา สินค้า ${char}</label>
         <div class="relative">
           <input id="price${char}" type="number" placeholder="ราคา (บาท)" step="0.01" min="0" inputmode="decimal" required
-            class="w-full p-3 pr-12 bg-slate-800 border border-slate-700 rounded-xl focus:ring-4 ${color.ring} ${color.focusBorder} outline-none transition-all placeholder:text-slate-500 font-medium text-white" />
-          <button type="button" onclick="openCalculator('price${char}')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 hover:bg-slate-700 rounded-lg transition-colors ${color.text}" title="เปิดเครื่องคิดเลข">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            class="paper-input w-full px-3.5 pr-12 text-[16px]" />
+          <button type="button" onclick="openCalculator('price${char}')" aria-label="เปิดเครื่องคิดเลขสำหรับราคา สินค้า ${char}" title="เปิดเครื่องคิดเลข"
+            class="btn-glass-icon absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
           </button>
         </div>
       </div>
       <div>
-        <label for="qty${char}" class="block text-xs font-semibold text-slate-400 mb-1 ml-1">ปริมาณ สินค้า ${char}</label>
+        <label for="qty${char}" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ปริมาณ สินค้า ${char}</label>
         <div class="relative">
           <input id="qty${char}" type="number" placeholder="ปริมาณ" step="any" min="0.0001" inputmode="decimal" required
-            class="w-full p-3 pr-12 bg-slate-800 border border-slate-700 rounded-xl focus:ring-4 ${color.ring} ${color.focusBorder} outline-none transition-all placeholder:text-slate-500 font-medium text-white" />
-          <button type="button" onclick="openCalculator('qty${char}')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 hover:bg-slate-700 rounded-lg transition-colors ${color.text}" title="เปิดเครื่องคิดเลข">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            class="paper-input w-full px-3.5 pr-12 text-[16px]" />
+          <button type="button" onclick="openCalculator('qty${char}')" aria-label="เปิดเครื่องคิดเลขสำหรับปริมาณ สินค้า ${char}" title="เปิดเครื่องคิดเลข"
+            class="btn-glass-icon absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
           </button>
         </div>
       </div>
     </div>
   `;
-  
+
   document.getElementById('productContainer').appendChild(card);
   productCount++;
   if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -86,7 +132,7 @@ function removeProduct(char) {
     card.classList.add('opacity-0', 'scale-95');
     setTimeout(() => {
       card.remove();
-    }, 200);
+    }, 180);
   }
 }
 
@@ -95,15 +141,17 @@ function openCalculator(id) {
   activeTargetInput = id;
   calcExpression = '';
   updateCalcDisplay('0');
-  document.getElementById('calculatorModal').classList.remove('hidden');
-  document.getElementById('calculatorModal').classList.add('flex');
+  const modal = document.getElementById('calculatorModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
   window.addEventListener('keydown', handleCalcKeyboard);
 }
 
 function closeCalculator() {
   vibrate(5);
-  document.getElementById('calculatorModal').classList.add('hidden');
-  document.getElementById('calculatorModal').classList.remove('flex');
+  const modal = document.getElementById('calculatorModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
   activeTargetInput = null;
   window.removeEventListener('keydown', handleCalcKeyboard);
 }
@@ -113,6 +161,7 @@ function handleCalcKeyboard(e) {
   if (/[0-9\+\-\*\/\.]/.test(key)) {
     calcClick(key);
   } else if (key === 'Enter' || key === '=') {
+    e.preventDefault();
     calcEqual();
   } else if (key === 'Escape') {
     closeCalculator();
@@ -128,14 +177,14 @@ function handleCalcKeyboard(e) {
 function calcClick(val) {
   vibrate(10);
   if (calcExpression === 'Error' || calcExpression === 'Infinity') calcExpression = '';
-  
+
   // Prevent multiple decimals in a single number
   if (val === '.') {
     const parts = calcExpression.split(/[\+\-\*\/]/);
     const lastPart = parts[parts.length - 1];
     if (lastPart.includes('.')) return;
   }
-  
+
   calcExpression += val;
   updateCalcDisplay(calcExpression);
 }
@@ -178,25 +227,35 @@ function updateCalcDisplay(str) {
   document.getElementById('calcDisplay').innerText = str || '0';
 }
 
+function handleResetKeyboard(e) {
+  if (e.key === 'Escape') {
+    closeResetModal();
+  }
+}
+
 function showResetModal() {
   vibrate(10);
-  document.getElementById('resetModal').classList.remove('hidden');
-  document.getElementById('resetModal').classList.add('flex');
+  const modal = document.getElementById('resetModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  window.addEventListener('keydown', handleResetKeyboard);
 }
 
 function closeResetModal() {
   vibrate(5);
-  document.getElementById('resetModal').classList.add('hidden');
-  document.getElementById('resetModal').classList.remove('flex');
+  const modal = document.getElementById('resetModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  window.removeEventListener('keydown', handleResetKeyboard);
 }
 
 function resetForm() {
   vibrate(30);
   closeResetModal();
-  document.getElementById("compareForm").reset();
-  document.getElementById("errorMessage").classList.add("hidden");
-  document.getElementById("result").classList.add("hidden");
-  
+  document.getElementById('compareForm').reset();
+  document.getElementById('errorMessage').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+
   const container = document.getElementById('productContainer');
   const cards = container.querySelectorAll('[id^="card"]');
   cards.forEach(card => {
@@ -206,7 +265,7 @@ function resetForm() {
     }
   });
   productCount = 2;
-  
+
   if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -215,13 +274,13 @@ function comparePrice() {
   const container = document.getElementById('productContainer');
   const cards = container.querySelectorAll('[id^="card"]');
   const products = [];
-  const errorEl = document.getElementById("errorMessage");
-  const resultEl = document.getElementById("result");
-  const resultListEl = document.getElementById("resultList");
-  const winnerEl = document.getElementById("winner");
-  
-  errorEl.classList.add("hidden");
-  resultEl.classList.add("hidden");
+  const errorEl = document.getElementById('errorMessage');
+  const resultEl = document.getElementById('result');
+  const resultListEl = document.getElementById('resultList');
+  const winnerEl = document.getElementById('winner');
+
+  errorEl.classList.add('hidden');
+  resultEl.classList.add('hidden');
   resultListEl.innerHTML = '';
 
   for (let card of cards) {
@@ -230,7 +289,7 @@ function comparePrice() {
     const qty = parseFloat(document.getElementById(`qty${id}`).value);
 
     if (isNaN(price) || isNaN(qty)) {
-      showError("กรุณากรอกข้อมูลให้ครบถ้วน");
+      showError('กรุณากรอกข้อมูลให้ครบถ้วน');
       return;
     }
 
@@ -246,49 +305,51 @@ function comparePrice() {
 
     products.push({
       id: id,
-      unitPrice: price / qty,
-      colorClass: card.querySelector('h2').className.split(' ').find(c => c.startsWith('text-'))
+      unitPrice: price / qty
     });
   }
 
   if (products.length < 2) {
-    showError("กรุณาเพิ่มสินค้าอย่างน้อย 2 รายการเพื่อเปรียบเทียบ");
+    showError('กรุณาเพิ่มสินค้าอย่างน้อย 2 รายการเพื่อเปรียบเทียบ');
     return;
   }
 
   const minUnitPrice = Math.min(...products.map(p => p.unitPrice));
   const winners = products.filter(p => Math.abs(p.unitPrice - minUnitPrice) < 0.000001);
 
-  resultEl.classList.remove("hidden");
-  
+  resultEl.classList.remove('hidden');
+
   const formatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 4 };
-  
+
   products.forEach(p => {
     const isWinner = winners.some(w => w.id === p.id);
     const pEl = document.createElement('div');
-    pEl.className = `flex flex-col p-4 rounded-xl border transition-all ${isWinner ? 'bg-indigo-900/20 border-indigo-500/30 shadow-inner' : 'bg-slate-800/30 border-slate-700/50'}`;
-    
+    pEl.className = `paper-card flex flex-col p-4 ${isWinner ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : ''}`;
+
     let diffInfo = '';
     if (!isWinner && winners.length > 0) {
       const diff = p.unitPrice - minUnitPrice;
-      const savingsPercent = (diff / p.unitPrice) * 100;
+      const diffText = `+${diff.toLocaleString('th-TH', formatOptions)} บาท`;
+      const percentText = minUnitPrice > 0
+        ? `${((diff / minUnitPrice) * 100).toFixed(2)}% (${diffText})`
+        : diffText;
       diffInfo = `
-        <div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-700/30">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ส่วนต่าง</span>
-          <span class="text-xs font-bold text-emerald-400">ประหยัดได้ ${savingsPercent.toFixed(2)}% (-${diff.toLocaleString('th-TH', formatOptions)} บาท)</span>
+        <div class="flex justify-between items-center mt-3 pt-2.5 border-t border-[var(--line-hairline)]">
+          <span class="text-[13px] font-medium text-ink-secondary">ส่วนต่าง</span>
+          <span class="text-[13px] font-medium text-accent-text tabular-nums">แพงกว่า ${percentText}</span>
         </div>`;
     }
 
     pEl.innerHTML = `
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full ${p.colorClass.replace('text-', 'bg-')}"></span>
-          <span class="font-bold text-slate-200">สินค้า ${p.id}</span>
-          ${isWinner ? '<span class="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md font-bold uppercase tracking-tighter">Winner</span>' : ''}
+      <div class="flex justify-between items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] ${isWinner ? 'bg-[var(--accent)] text-[var(--bg-canvas)]' : 'bg-sunken text-ink-primary border border-[var(--line-hairline)]'}">${p.id}</span>
+          <span class="font-medium text-ink-primary">สินค้า ${p.id}</span>
+          ${isWinner ? '<span class="label-mono px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--accent)] text-accent-text">Winner</span>' : ''}
         </div>
         <div class="text-right">
-          <span class="${p.colorClass} font-extrabold text-lg">${p.unitPrice.toLocaleString('th-TH', formatOptions)}</span>
-          <span class="text-[10px] text-slate-500 font-bold uppercase ml-1">บาท/หน่วย</span>
+          <span class="font-medium text-[20px] tabular-nums ${isWinner ? 'text-accent-text' : 'text-ink-primary'}">${p.unitPrice.toLocaleString('th-TH', formatOptions)}</span>
+          <span class="text-[12px] text-ink-secondary font-medium ml-1">บาท/หน่วย</span>
         </div>
       </div>
       ${diffInfo}
@@ -297,15 +358,15 @@ function comparePrice() {
   });
 
   if (winners.length === 1) {
-    winnerEl.innerText = `✨ สินค้า ${winners[0].id} คุ้มค่าที่สุด!`;
-    winnerEl.className = "p-4 rounded-xl font-bold text-center text-lg shadow-sm bg-slate-800 text-emerald-400 animate-bounce-short border border-emerald-900/30";
+    winnerEl.innerText = `สินค้า ${winners[0].id} คุ้มค่าที่สุด!`;
+    winnerEl.className = 'paper-card p-4 text-[18px] font-medium text-center border-[var(--accent)] text-ink-primary';
   } else if (winners.length === products.length) {
-    winnerEl.innerText = "⚖️ ราคาเท่ากันทุกสินค้า";
-    winnerEl.className = "p-4 rounded-xl font-bold text-center text-lg shadow-sm bg-slate-800 text-slate-400 border border-slate-700";
+    winnerEl.innerText = 'ราคาเท่ากันทุกสินค้า';
+    winnerEl.className = 'paper-card p-4 text-[18px] font-medium text-center text-ink-secondary';
   } else {
     const winnerIds = winners.map(w => w.id).join(', ');
-    winnerEl.innerText = `✨ สินค้า ${winnerIds} คุ้มค่าเท่ากัน!`;
-    winnerEl.className = "p-4 rounded-xl font-bold text-center text-lg shadow-sm bg-slate-800 text-emerald-400 animate-bounce-short border border-emerald-900/30";
+    winnerEl.innerText = `สินค้า ${winnerIds} คุ้มค่าเท่ากัน!`;
+    winnerEl.className = 'paper-card p-4 text-[18px] font-medium text-center border-[var(--accent)] text-ink-primary';
   }
 
   if (resultEl.scrollIntoView) resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -313,16 +374,17 @@ function comparePrice() {
 
 function showError(msg) {
   vibrate([50, 30, 50]);
-  const errorEl = document.getElementById("errorMessage");
+  const errorEl = document.getElementById('errorMessage');
   errorEl.innerText = msg;
-  errorEl.classList.remove("hidden");
+  errorEl.classList.remove('hidden');
 }
 
 // Export for tests
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     vibrate, addProduct, removeProduct, openCalculator, closeCalculator,
-    showResetModal, closeResetModal,
+    showResetModal, closeResetModal, handleResetKeyboard,
+    toggleTheme, initTheme,
     handleCalcKeyboard, calcClick, calcClear, calcEqual, applyCalc,
     updateCalcDisplay, resetForm, comparePrice, showError,
     getCalcExpression: () => calcExpression,
