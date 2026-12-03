@@ -4,11 +4,11 @@
   "description": "ช่วยคุณเลือกสินค้าที่คุ้มค่าที่สุดในไม่กี่วินาที",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#0F0F0E",
+  "theme_color": "#0F0F0E",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/5305/5305790.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/5579/5579191.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

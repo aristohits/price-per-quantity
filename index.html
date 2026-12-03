@@ -1,58 +1,435 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#0F0F0E" id="metaThemeColor">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/5305/5305790.png">
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/5579/5579191.png">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/5579/5579191.png">
   <title>เปรียบเทียบราคาต่อหน่วย</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-950 min-h-screen flex items-center justify-center p-4 font-sans text-slate-300">
 
-  <div class="bg-slate-900 rounded-3xl shadow-2xl p-8 w-full max-w-2xl border border-slate-800 relative">
-    
-    <header class="text-center mb-10">
-      <h1 class="text-3xl font-extrabold text-white tracking-tight">
-        เปรียบเทียบราคาต่อหน่วย
-      </h1>
-      <p class="text-slate-400 mt-2 font-medium">
-        ช่วยคุณเลือกสินค้าที่คุ้มค่าที่สุดในไม่กี่วินาที
-      </p>
+  <!-- Typography: Set A (IBM Plex Sans + IBM Plex Sans Thai + IBM Plex Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Prevent theme flash before first paint -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0F0F0E' : '#F3F1EC');
+      } catch (e) {}
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', '"IBM Plex Sans Thai"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace']
+          },
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            sunken: 'var(--bg-sunken)',
+            'ink-primary': 'var(--ink-primary)',
+            'ink-secondary': 'var(--ink-secondary)',
+            'ink-muted': 'var(--ink-muted)',
+            accent: 'var(--accent)',
+            'accent-text': 'var(--accent-text)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS (Single Source of Truth — Section 4)
+       ============================================================ */
+    :root {
+      /* Light Mode Palette */
+      --bg-canvas: #F3F1EC;
+      --bg-surface: #FAF9F6;
+      --bg-sunken: #E9E6DF;
+      --ink-primary: #161615;
+      --ink-secondary: #5B5A55;
+      --ink-muted: #8A8880;
+      --line-hairline: rgba(22, 22, 21, 0.10);
+      --line-hairline-strong: rgba(22, 22, 21, 0.20);
+      --accent: #E5481F;
+      --accent-text: #C23A14;
+      --accent-soft: rgba(229, 72, 31, 0.10);
+      --danger-text: #B91C1C;
+      --danger-soft: rgba(185, 28, 28, 0.08);
+      --danger-border: rgba(185, 28, 28, 0.25);
+
+      /* Glass Regular (Light) */
+      --glass-fill: rgba(255, 255, 255, 0.68);
+      --glass-solid-fallback: rgba(250, 249, 246, 0.94);
+      --glass-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.16) 100%);
+      --glass-inner-top: rgba(255, 255, 255, 0.65);
+      --glass-inner-bottom: rgba(22, 22, 21, 0.06);
+      --glass-shadow: 0 10px 28px rgba(22, 22, 21, 0.12), 0 1px 2px rgba(22, 22, 21, 0.07);
+      --scrim-bg: rgba(22, 22, 21, 0.34);
+
+      /* Radii */
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-pill: 999px;
+
+      /* Motion */
+      --duration-fast: 140ms;
+      --duration-base: 220ms;
+      --duration-slow: 420ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode Palette */
+      --bg-canvas: #0F0F0E;
+      --bg-surface: #181817;
+      --bg-sunken: #0A0A09;
+      --ink-primary: #F2F0EB;
+      --ink-secondary: #A8A59D;
+      --ink-muted: #6E6C66;
+      --line-hairline: rgba(255, 255, 255, 0.10);
+      --line-hairline-strong: rgba(255, 255, 255, 0.20);
+      --accent: #FF6A3D;
+      --accent-text: #FF6A3D;
+      --accent-soft: rgba(255, 106, 61, 0.12);
+      --danger-text: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.10);
+      --danger-border: rgba(248, 113, 113, 0.28);
+
+      /* Glass Regular (Dark) */
+      --glass-fill: rgba(28, 28, 27, 0.62);
+      --glass-solid-fallback: rgba(24, 24, 23, 0.94);
+      --glass-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.05) 100%);
+      --glass-inner-top: rgba(255, 255, 255, 0.14);
+      --glass-inner-bottom: rgba(0, 0, 0, 0.28);
+      --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.40), 0 1px 2px rgba(0, 0, 0, 0.24);
+      --scrim-bg: rgba(10, 10, 9, 0.56);
+    }
+
+    /* Base & Thai Typography Rules (Section 4.2) */
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "IBM Plex Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
+      letter-spacing: 0;
+      line-height: 1.65;
+      transition: background-color var(--duration-base) var(--ease-in-out),
+                  color var(--duration-base) var(--ease-in-out);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+      letter-spacing: 0;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .label-mono {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Paper Content Layer (No shadows, hairline borders) */
+    .paper-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line-hairline);
+      border-radius: var(--radius-md);
+      transition: border-color var(--duration-base) var(--ease-out),
+                  background-color var(--duration-base) var(--ease-in-out);
+    }
+
+    .paper-card:focus-within {
+      border-color: var(--line-hairline-strong);
+    }
+
+    .paper-input {
+      background-color: var(--bg-sunken);
+      border: 1px solid var(--line-hairline);
+      border-radius: var(--radius-md);
+      color: var(--ink-primary);
+      height: 48px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--duration-fast) var(--ease-out),
+                  box-shadow var(--duration-fast) var(--ease-out),
+                  background-color var(--duration-base) var(--ease-in-out);
+    }
+
+    .paper-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .paper-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-color: var(--accent);
+    }
+
+    /* Buttons (Section 6) */
+    .btn-primary {
+      background-color: var(--ink-primary);
+      color: var(--bg-canvas);
+      border-radius: var(--radius-pill);
+      min-height: 48px;
+      transition: transform var(--duration-fast) var(--ease-out),
+                  opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.90;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .btn-glass-icon:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--ink-primary);
+      border: 1px solid var(--line-hairline);
+      border-radius: var(--radius-pill);
+      min-height: 44px;
+      transition: background-color var(--duration-fast) var(--ease-out),
+                  border-color var(--duration-fast) var(--ease-out),
+                  transform var(--duration-fast) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-sunken);
+      border-color: var(--line-hairline-strong);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Error Banner with Icon via CSS (preserves #errorMessage.innerText for tests) */
+    .error-banner {
+      background-color: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .error-banner.hidden {
+      display: none;
+    }
+
+    .error-banner::before {
+      content: "";
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      background-color: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='1.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z'/%3E%3C/svg%3E") no-repeat center / contain;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='1.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z'/%3E%3C/svg%3E") no-repeat center / contain;
+    }
+
+    /* Liquid Glass Regular (Section 5 & 6) */
+    .glass-scrim {
+      background-color: var(--scrim-bg);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .glass-regular {
+      position: relative;
+      background-color: var(--glass-fill);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      box-shadow: var(--glass-shadow),
+                  inset 0 1px 0 var(--glass-inner-top),
+                  inset 0 -1px 0 var(--glass-inner-bottom);
+      border: 1px solid var(--line-hairline);
+    }
+
+    .glass-regular::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Responsive Dialog (Desktop) vs Bottom Sheet (Mobile) */
+    .modal-panel {
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      animation: sheet-in var(--duration-slow) var(--ease-out) forwards;
+    }
+
+    @media (min-width: 768px) {
+      .modal-panel {
+        border-radius: var(--radius-lg);
+        animation: dialog-in var(--duration-base) var(--ease-out) forwards;
+      }
+    }
+
+    @keyframes sheet-in {
+      0% { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes dialog-in {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes card-enter {
+      0% { transform: translateY(8px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .animate-card-enter {
+      animation: card-enter var(--duration-base) var(--ease-out) forwards;
+    }
+
+    /* Fallbacks & Accessibility Preferences (Section 5.5) */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass-regular {
+        background-color: var(--glass-solid-fallback);
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-regular {
+        background-color: var(--bg-surface);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --line-hairline: rgba(22, 22, 21, 0.28);
+        --glass-fill: rgba(255, 255, 255, 0.88);
+      }
+      [data-theme="dark"] {
+        --line-hairline: rgba(255, 255, 255, 0.28);
+        --glass-fill: rgba(28, 28, 27, 0.86);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 120ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink-primary antialiased">
+
+  <main class="w-full max-w-[760px] mx-auto px-5 md:px-10 py-8 md:py-16">
+
+    <!-- Editorial Header (Left-aligned + Theme Toggle) -->
+    <header class="flex items-start justify-between gap-4 pb-8 mb-8 border-b border-[var(--line-hairline)]">
+      <div>
+        <span class="label-mono text-ink-secondary block mb-2">UNIT PRICE CALCULATOR</span>
+        <h1 class="text-[28px] md:text-[36px] font-medium text-ink-primary leading-[1.25]">
+          เปรียบเทียบราคาต่อหน่วย
+        </h1>
+        <p class="text-[15px] md:text-[16px] text-ink-secondary mt-2 leading-[1.65] max-w-[520px]">
+          ช่วยคุณเลือกสินค้าที่คุ้มค่าที่สุดในไม่กี่วินาที
+        </p>
+      </div>
+
+      <button
+        type="button"
+        id="themeToggle"
+        onclick="toggleTheme()"
+        aria-label="สลับโหมดสี"
+        title="สลับโหมดสี"
+        class="btn-secondary shrink-0 w-11 h-11 flex items-center justify-center text-ink-primary"
+      >
+        <!-- Sun Icon (shown in Dark mode to switch to Light) -->
+        <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <!-- Moon Icon (shown in Light mode to switch to Dark) -->
+        <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        </svg>
+      </button>
     </header>
 
-    <!-- Form -->
-    <form id="compareForm" onsubmit="event.preventDefault(); comparePrice();" class="space-y-8">
-      <div id="productContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Comparison Form (Paper Layer) -->
+    <form id="compareForm" onsubmit="event.preventDefault(); comparePrice();" class="space-y-6">
+      <div id="productContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+
         <!-- Product A -->
-        <div id="cardA" class="bg-slate-800/50 rounded-2xl p-5 border border-slate-700 transition-all hover:border-indigo-500 group relative">
-          <h2 class="font-bold mb-4 text-indigo-400 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-            สินค้า A
+        <div id="cardA" class="paper-card p-5 relative">
+          <h2 class="text-[18px] font-medium mb-4 text-ink-primary flex items-center gap-2.5">
+            <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] bg-sunken text-ink-primary border border-[var(--line-hairline)]">A</span>
+            <span>สินค้า A</span>
           </h2>
-          <div class="space-y-3">
+          <div class="space-y-4">
             <div>
-              <label for="priceA" class="block text-xs font-semibold text-slate-400 mb-1 ml-1">ราคา สินค้า A</label>
+              <label for="priceA" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ราคา สินค้า A</label>
               <div class="relative">
                 <input id="priceA" type="number" placeholder="ราคา (บาท)" step="0.01" min="0" inputmode="decimal" required
-                  class="w-full p-3 pr-12 bg-slate-800 border border-slate-700 rounded-xl focus:ring-4 focus:ring-indigo-900/30 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-500 font-medium text-white" />
-                <button type="button" onclick="openCalculator('priceA')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 hover:bg-slate-700 rounded-lg transition-colors text-indigo-400" title="เปิดเครื่องคิดเลข">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  class="paper-input w-full px-3.5 pr-12 text-[16px]" />
+                <button type="button" onclick="openCalculator('priceA')" aria-label="เปิดเครื่องคิดเลขสำหรับราคา สินค้า A" title="เปิดเครื่องคิดเลข"
+                  class="btn-glass-icon absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </button>
               </div>
             </div>
-            
+
             <div>
-              <label for="qtyA" class="block text-xs font-semibold text-slate-400 mb-1 ml-1">ปริมาณ สินค้า A</label>
+              <label for="qtyA" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ปริมาณ สินค้า A</label>
               <div class="relative">
                 <input id="qtyA" type="number" placeholder="ปริมาณ" step="any" min="0.0001" inputmode="decimal" required
-                  class="w-full p-3 pr-12 bg-slate-800 border border-slate-700 rounded-xl focus:ring-4 focus:ring-indigo-900/30 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-500 font-medium text-white" />
-                <button type="button" onclick="openCalculator('qtyA')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 hover:bg-slate-700 rounded-lg transition-colors text-indigo-400" title="เปิดเครื่องคิดเลข">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  class="paper-input w-full px-3.5 pr-12 text-[16px]" />
+                <button type="button" onclick="openCalculator('qtyA')" aria-label="เปิดเครื่องคิดเลขสำหรับปริมาณ สินค้า A" title="เปิดเครื่องคิดเลข"
+                  class="btn-glass-icon absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </button>
               </div>
@@ -61,33 +438,35 @@
         </div>
 
         <!-- Product B -->
-        <div id="cardB" class="bg-slate-800/50 rounded-2xl p-5 border border-slate-700 transition-all hover:border-emerald-500 group relative">
-          <h2 class="font-bold mb-4 text-emerald-400 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            สินค้า B
+        <div id="cardB" class="paper-card p-5 relative">
+          <h2 class="text-[18px] font-medium mb-4 text-ink-primary flex items-center gap-2.5">
+            <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] bg-sunken text-ink-primary border border-[var(--line-hairline)]">B</span>
+            <span>สินค้า B</span>
           </h2>
-          <div class="space-y-3">
+          <div class="space-y-4">
             <div>
-              <label for="priceB" class="block text-xs font-semibold text-slate-400 mb-1 ml-1">ราคา สินค้า B</label>
+              <label for="priceB" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ราคา สินค้า B</label>
               <div class="relative">
                 <input id="priceB" type="number" placeholder="ราคา (บาท)" step="0.01" min="0" inputmode="decimal" required
-                  class="w-full p-3 pr-12 bg-slate-800 border border-slate-700 rounded-xl focus:ring-4 focus:ring-emerald-900/30 focus:border-emerald-500 outline-none transition-all placeholder:text-slate-500 font-medium text-white" />
-                <button type="button" onclick="openCalculator('priceB')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 hover:bg-slate-700 rounded-lg transition-colors text-emerald-400" title="เปิดเครื่องคิดเลข">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  class="paper-input w-full px-3.5 pr-12 text-[16px]" />
+                <button type="button" onclick="openCalculator('priceB')" aria-label="เปิดเครื่องคิดเลขสำหรับราคา สินค้า B" title="เปิดเครื่องคิดเลข"
+                  class="btn-glass-icon absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </button>
               </div>
             </div>
-            
+
             <div>
-              <label for="qtyB" class="block text-xs font-semibold text-slate-400 mb-1 ml-1">ปริมาณ สินค้า B</label>
+              <label for="qtyB" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ปริมาณ สินค้า B</label>
               <div class="relative">
                 <input id="qtyB" type="number" placeholder="ปริมาณ" step="any" min="0.0001" inputmode="decimal" required
-                  class="w-full p-3 pr-12 bg-slate-800 border border-slate-700 rounded-xl focus:ring-4 focus:ring-emerald-900/30 focus:border-emerald-500 outline-none transition-all placeholder:text-slate-500 font-medium text-white" />
-                <button type="button" onclick="openCalculator('qtyB')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 hover:bg-slate-700 rounded-lg transition-colors text-emerald-400" title="เปิดเครื่องคิดเลข">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  class="paper-input w-full px-3.5 pr-12 text-[16px]" />
+                <button type="button" onclick="openCalculator('qtyB')" aria-label="เปิดเครื่องคิดเลขสำหรับปริมาณ สินค้า B" title="เปิดเครื่องคิดเลข"
+                  class="btn-glass-icon absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                   </svg>
                 </button>
               </div>
@@ -97,118 +476,126 @@
       </div>
 
       <!-- Add Product Button -->
-      <div class="flex justify-center mt-2">
-        <button type="button" onclick="addProduct()" class="group flex items-center gap-2 px-6 py-3 bg-slate-800 border border-slate-700 rounded-2xl text-slate-400 hover:text-white hover:border-indigo-500 hover:bg-slate-800/80 transition-all font-bold text-sm">
-          <span class="w-6 h-6 rounded-lg bg-slate-700 group-hover:bg-indigo-600 flex items-center justify-center text-white transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-          </span>
-          เพิ่มสินค้าสำหรับเปรียบเทียบ
+      <div class="flex justify-start">
+        <button type="button" onclick="addProduct()" class="btn-secondary px-5 py-2.5 flex items-center gap-2 text-[14px] font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>เพิ่มสินค้าสำหรับเปรียบเทียบ</span>
         </button>
       </div>
 
-      <!-- Error Message -->
-      <div id="errorMessage" class="hidden p-4 rounded-xl bg-red-900/20 border border-red-900/30 text-red-400 text-sm font-semibold text-center"></div>
+      <!-- Error Message (Role alert + CSS icon) -->
+      <div id="errorMessage" role="alert" class="error-banner hidden px-4 py-3 text-[14px] font-medium"></div>
 
-      <!-- Buttons -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
         <button type="submit"
-          class="w-full bg-indigo-600 text-white py-4 rounded-2xl hover:bg-indigo-500 active:scale-[0.98] transition-all font-bold text-lg flex items-center justify-center gap-2 shadow-lg shadow-indigo-900/20">
-          <span>🔄</span>
-          คำนวณเปรียบเทียบ
+          class="btn-primary sm:flex-1 px-6 py-3 font-medium text-[16px] flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span>คำนวณเปรียบเทียบ</span>
         </button>
         <button type="button" onclick="showResetModal()"
-          class="w-full bg-slate-800 text-slate-300 py-4 rounded-2xl hover:bg-slate-700 active:scale-[0.98] transition-all font-bold text-lg flex items-center justify-center gap-2 border border-slate-700">
-          <span>🗑️</span>
-          ล้างข้อมูล
+          class="btn-secondary px-6 py-3 font-medium text-[15px] flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+          </svg>
+          <span>ล้างข้อมูล</span>
         </button>
       </div>
     </form>
 
-    <!-- Result -->
-    <div id="result" class="mt-10 hidden p-1 rounded-2xl bg-indigo-950/30 border border-indigo-900/50">
-      <div id="resultList" class="space-y-3 mb-6">
-        <!-- Result items will be injected here -->
+    <!-- Results Section (Paper Layer) -->
+    <section id="result" aria-live="polite" class="mt-10 pt-8 border-t border-[var(--line-hairline)] hidden">
+      <div class="flex items-center justify-between mb-4">
+        <span class="label-mono text-ink-secondary">COMPARISON RESULT</span>
       </div>
-      <div id="winner" class="p-4 rounded-xl font-bold text-center text-lg shadow-sm"></div>
-    </div>
-  </div>
+      <div id="resultList" class="space-y-3 mb-5">
+        <!-- Result items injected by app.js -->
+      </div>
+      <div id="winner" class="paper-card p-4 text-[18px] font-medium text-ink-primary"></div>
+    </section>
 
-  <!-- Reset Confirmation Modal -->
-  <div id="resetModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-3xl shadow-2xl overflow-hidden animate-scale-up p-8 text-center">
-      <div class="w-16 h-16 bg-red-900/20 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+  </main>
+
+  <!-- Reset Confirmation Modal (Liquid Glass Regular: Desktop Dialog / Mobile Bottom Sheet) -->
+  <div id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle"
+    onclick="if (event.target === this) closeResetModal();"
+    class="glass-scrim fixed inset-0 z-[60] hidden items-end md:items-center justify-center md:p-4">
+    <div class="glass-regular modal-panel w-full md:max-w-[400px] p-6 md:p-7">
+      <div class="w-10 h-1 rounded-full bg-[var(--line-hairline-strong)] mx-auto mb-5 md:hidden" aria-hidden="true"></div>
+      <div class="w-11 h-11 rounded-[var(--radius-md)] bg-[var(--danger-soft)] text-[var(--danger-text)] border border-[var(--danger-border)] flex items-center justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
         </svg>
       </div>
-      <h3 class="text-xl font-bold text-white mb-2">ยืนยันการล้างข้อมูล</h3>
-      <p class="text-slate-400 text-sm mb-8">คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้</p>
-      <div class="space-y-3">
-        <button onclick="resetForm()" class="w-full bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold transition-all active:scale-95 shadow-lg shadow-red-900/20">ล้างข้อมูลทั้งหมด</button>
-        <button onclick="closeResetModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-3 rounded-xl font-bold transition-all active:scale-95 border border-slate-700">ยกเลิก</button>
+      <h3 id="resetModalTitle" class="text-[20px] font-medium text-ink-primary mb-2">ยืนยันการล้างข้อมูล</h3>
+      <p class="text-[14px] text-ink-secondary mb-6 leading-[1.6]">
+        คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" onclick="resetForm()"
+          class="w-full min-h-[48px] rounded-[var(--radius-pill)] bg-[var(--accent)] text-[var(--bg-canvas)] font-medium text-[15px] active:scale-[0.97] transition-transform">
+          ล้างข้อมูลทั้งหมด
+        </button>
+        <button type="button" onclick="closeResetModal()" class="btn-secondary w-full font-medium text-[15px]">
+          ยกเลิก
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Calculator Modal -->
-  <div id="calculatorModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-3xl shadow-2xl overflow-hidden animate-scale-up">
-      <div class="p-6 bg-slate-800/50">
-        <div class="flex justify-between items-center mb-4">
-          <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">เครื่องคิดเลข</span>
-          <button onclick="closeCalculator()" class="text-slate-500 hover:text-white transition-colors text-xl font-bold">&times;</button>
+  <!-- Calculator Modal (Liquid Glass Regular: Desktop Dialog / Mobile Bottom Sheet) -->
+  <div id="calculatorModal" role="dialog" aria-modal="true" aria-labelledby="calcModalTitle"
+    onclick="if (event.target === this) closeCalculator();"
+    class="glass-scrim fixed inset-0 z-50 hidden items-end md:items-center justify-center md:p-4">
+    <div class="glass-regular modal-panel w-full md:max-w-[360px] overflow-hidden">
+      <div class="pt-3 md:pt-5 px-5 pb-4 border-b border-[var(--line-hairline)]">
+        <div class="w-10 h-1 rounded-full bg-[var(--line-hairline-strong)] mx-auto mb-4 md:hidden" aria-hidden="true"></div>
+        <div class="flex justify-between items-center mb-3">
+          <span id="calcModalTitle" class="label-mono text-ink-secondary">CALCULATOR</span>
+          <button type="button" onclick="closeCalculator()" aria-label="ปิดเครื่องคิดเลข"
+            class="btn-glass-icon w-11 h-11 -mr-2 flex items-center justify-center rounded-[var(--radius-pill)] text-ink-secondary hover:text-ink-primary transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-        <div id="calcDisplay" class="bg-slate-950 p-4 rounded-2xl text-right text-2xl font-mono text-white break-all min-h-[4rem] flex items-center justify-end shadow-inner border border-slate-800">0</div>
+        <div id="calcDisplay"
+          class="bg-sunken border border-[var(--line-hairline)] px-4 py-3 rounded-[var(--radius-md)] text-right text-[24px] font-mono tabular-nums text-ink-primary break-all min-h-[3.75rem] flex items-center justify-end">0</div>
       </div>
-      <div class="p-6 grid grid-cols-4 gap-3">
+
+      <div class="p-5 grid grid-cols-4 gap-2.5">
         <!-- Row 1 -->
-        <button onclick="calcClear()" class="col-span-2 bg-red-900/20 text-red-400 p-4 rounded-xl font-bold hover:bg-red-900/30 active:scale-95 transition-all">AC</button>
-        <button onclick="calcClick('/')" class="bg-slate-800 text-indigo-400 p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">÷</button>
-        <button onclick="calcClick('*')" class="bg-slate-800 text-indigo-400 p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">×</button>
+        <button type="button" onclick="calcClear()" class="col-span-2 min-h-[48px] rounded-[var(--radius-md)] bg-[var(--danger-soft)] text-[var(--danger-text)] border border-[var(--danger-border)] font-medium active:scale-[0.97] transition-transform">AC</button>
+        <button type="button" onclick="calcClick('/')" class="min-h-[48px] rounded-[var(--radius-md)] bg-sunken text-accent-text border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">÷</button>
+        <button type="button" onclick="calcClick('*')" class="min-h-[48px] rounded-[var(--radius-md)] bg-sunken text-accent-text border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">×</button>
         <!-- Row 2 -->
-        <button onclick="calcClick('7')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">7</button>
-        <button onclick="calcClick('8')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">8</button>
-        <button onclick="calcClick('9')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">9</button>
-        <button onclick="calcClick('-')" class="bg-slate-800 text-indigo-400 p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">−</button>
+        <button type="button" onclick="calcClick('7')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">7</button>
+        <button type="button" onclick="calcClick('8')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">8</button>
+        <button type="button" onclick="calcClick('9')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">9</button>
+        <button type="button" onclick="calcClick('-')" class="min-h-[48px] rounded-[var(--radius-md)] bg-sunken text-accent-text border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">−</button>
         <!-- Row 3 -->
-        <button onclick="calcClick('4')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">4</button>
-        <button onclick="calcClick('5')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">5</button>
-        <button onclick="calcClick('6')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">6</button>
-        <button onclick="calcClick('+')" class="bg-slate-800 text-indigo-400 p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">+</button>
+        <button type="button" onclick="calcClick('4')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">4</button>
+        <button type="button" onclick="calcClick('5')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">5</button>
+        <button type="button" onclick="calcClick('6')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">6</button>
+        <button type="button" onclick="calcClick('+')" class="min-h-[48px] rounded-[var(--radius-md)] bg-sunken text-accent-text border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">+</button>
         <!-- Row 4 -->
-        <button onclick="calcClick('1')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">1</button>
-        <button onclick="calcClick('2')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">2</button>
-        <button onclick="calcClick('3')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">3</button>
-        <button onclick="calcEqual()" class="bg-indigo-600 text-white p-4 rounded-xl font-bold hover:bg-indigo-500 active:scale-95 transition-all row-span-2">=</button>
+        <button type="button" onclick="calcClick('1')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">1</button>
+        <button type="button" onclick="calcClick('2')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">2</button>
+        <button type="button" onclick="calcClick('3')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">3</button>
+        <button type="button" onclick="calcEqual()" class="row-span-2 min-h-[48px] rounded-[var(--radius-md)] bg-sunken text-ink-primary border border-[var(--line-hairline-strong)] font-mono font-medium active:scale-[0.97] transition-transform">=</button>
         <!-- Row 5 -->
-        <button onclick="calcClick('0')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all col-span-2">0</button>
-        <button onclick="calcClick('.')" class="bg-slate-800 text-white p-4 rounded-xl font-bold hover:bg-slate-700 active:scale-95 transition-all">.</button>
-        
-        <button onclick="applyCalc()" class="col-span-4 mt-2 bg-emerald-600 text-white py-4 rounded-xl font-bold hover:bg-emerald-500 active:scale-95 transition-all shadow-lg shadow-emerald-900/20">นำไปใช้</button>
+        <button type="button" onclick="calcClick('0')" class="col-span-2 min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">0</button>
+        <button type="button" onclick="calcClick('.')" class="min-h-[48px] rounded-[var(--radius-md)] bg-surface text-ink-primary border border-[var(--line-hairline)] font-mono font-medium active:scale-[0.97] transition-transform">.</button>
+
+        <button type="button" onclick="applyCalc()" class="btn-primary col-span-4 mt-1.5 font-medium text-[15px]">นำไปใช้</button>
       </div>
     </div>
   </div>
 
   <script src="app.js"></script>
-
-  <style>
-    @keyframes bounce-short {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    .animate-bounce-short {
-      animation: bounce-short 1s ease-in-out infinite;
-    }
-    @keyframes scale-up {
-      0% { transform: scale(0.95); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-scale-up {
-      animation: scale-up 0.2s ease-out forwards;
-    }
-  </style>
-
 </body>
 </html>
