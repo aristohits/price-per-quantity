@@ -161,7 +161,7 @@ describe('App Logic', () => {
       expect(document.getElementById('winner').innerText).toContain('สินค้า B คุ้มค่าที่สุด!');
     });
 
-    it('should display price difference and savings percentage for non-winners', () => {
+    it('should display price difference and more-expensive percentage for non-winners', () => {
       // Product A: 10 baht / 2 units = 5 per unit
       document.getElementById('priceA').value = '10';
       document.getElementById('qtyA').value = '2';
@@ -175,9 +175,24 @@ describe('App Logic', () => {
       const productACard = Array.from(resultList.children).find(el => el.textContent.includes('สินค้า A'));
       
       // Difference = 5 - 4 = 1
-      // Savings % = (1 / 5) * 100 = 20%
-      expect(productACard.innerHTML).toContain('ประหยัดได้ 20.00%');
-      expect(productACard.innerHTML).toContain('-1.00 บาท');
+      // More expensive % = (1 / 4) * 100 = 25%
+      expect(productACard.innerHTML).toContain('แพงกว่า 25.00%');
+      expect(productACard.innerHTML).toContain('+1.00 บาท');
+    });
+
+    it('should display absolute difference without percentage when winner unit price is 0', () => {
+      document.getElementById('priceA').value = '10';
+      document.getElementById('qtyA').value = '2';
+      document.getElementById('priceB').value = '0';
+      document.getElementById('qtyB').value = '1';
+
+      app.comparePrice();
+
+      const resultList = document.getElementById('resultList');
+      const productACard = Array.from(resultList.children).find(el => el.textContent.includes('สินค้า A'));
+
+      expect(productACard.innerHTML).toContain('แพงกว่า +5.00 บาท');
+      expect(productACard.innerHTML).not.toContain('Infinity');
     });
 
     it('should handle tie in value', () => {
@@ -233,6 +248,31 @@ describe('App Logic', () => {
       expect(app.getProductCount()).toBe(2);
       expect(document.getElementById('result').classList.contains('hidden')).toBe(true);
       expect(document.getElementById('resetModal').classList.contains('hidden')).toBe(true);
+    });
+
+    it('should close reset modal when Escape key is pressed', () => {
+      app.showResetModal();
+      expect(document.getElementById('resetModal').classList.contains('hidden')).toBe(false);
+
+      app.handleResetKeyboard({ key: 'Escape' });
+      expect(document.getElementById('resetModal').classList.contains('hidden')).toBe(true);
+    });
+  });
+
+  describe('Theme Toggle', () => {
+    it('should toggle between dark and light themes and update icons', () => {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      const next = app.toggleTheme();
+      expect(next).toBe('light');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+      expect(document.getElementById('iconSun').classList.contains('hidden')).toBe(true);
+      expect(document.getElementById('iconMoon').classList.contains('hidden')).toBe(false);
+
+      const back = app.toggleTheme();
+      expect(back).toBe('dark');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+      expect(document.getElementById('iconSun').classList.contains('hidden')).toBe(false);
+      expect(document.getElementById('iconMoon').classList.contains('hidden')).toBe(true);
     });
   });
 });

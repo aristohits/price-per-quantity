@@ -1,7 +1,8 @@
-const CACHE_NAME = 'price-comparison-v1';
+const CACHE_NAME = 'price-comparison-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './app.js',
   './manifest.json',
   'https://cdn.tailwindcss.com'
 ];
