@@ -148,6 +148,15 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
     .label-mono {
       font-family: "IBM Plex Mono", monospace;
       font-size: 12px;
@@ -518,6 +527,19 @@
       <div id="winner" class="paper-card p-4 text-[18px] font-medium text-ink-primary"></div>
     </section>
 
+    <!-- Affiliate Product Showcase (Paper Layer) -->
+    <section id="affiliateSlot" aria-labelledby="affiliateSlotTitle" class="mt-10 pt-8 border-t border-[var(--line-hairline)] hidden">
+      <div class="paper-card p-5">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span id="affiliateSlotBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-accent-text border border-[var(--accent)]/25 shrink-0">โฆษณา</span>
+          <h2 id="affiliateSlotTitle" class="text-[15px] md:text-[16px] font-medium text-ink-primary truncate"></h2>
+        </div>
+        <div id="affiliateList" class="flex gap-3.5 overflow-x-auto no-scrollbar scroll-smooth pb-1">
+          <!-- Affiliate items injected by app.js -->
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Reset Confirmation Modal (Liquid Glass Regular: Desktop Dialog / Mobile Bottom Sheet) -->
@@ -596,6 +618,7 @@
     </div>
   </div>
 
+  <script src="affiliate-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
