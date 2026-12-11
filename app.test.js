@@ -118,16 +118,13 @@ describe('App Logic', () => {
       expect(app.getProductCount()).toBe(26);
     });
 
-    it('should remove a product', (done) => {
+    it('should remove a product', async () => {
       app.addProduct(); // Add C
-      const initialCount = app.getProductCount();
       app.removeProduct('C');
-      
+
       // Wait for the timeout in removeProduct
-      setTimeout(() => {
-        expect(document.getElementById('cardC')).toBeNull();
-        done();
-      }, 300);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(document.getElementById('cardC')).toBeNull();
     });
   });
 
@@ -273,6 +270,109 @@ describe('App Logic', () => {
       expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
       expect(document.getElementById('iconSun').classList.contains('hidden')).toBe(false);
       expect(document.getElementById('iconMoon').classList.contains('hidden')).toBe(true);
+    });
+  });
+
+  describe('Affiliate Slot', () => {
+    it('should hide affiliateSlot when config is missing or items is empty', () => {
+      const slotEl = document.getElementById('affiliateSlot');
+      app.renderAffiliateSlot(null);
+      expect(slotEl.classList.contains('hidden')).toBe(true);
+
+      app.renderAffiliateSlot({ slotTitle: 'Test', items: [] });
+      expect(slotEl.classList.contains('hidden')).toBe(true);
+    });
+
+    it('should render slot title, badge, and SEO-safe product cards', () => {
+      app.renderAffiliateSlot({
+        slotTitle: 'เติมไอเทมหน้าหนาว',
+        items: [
+          {
+            id: 'item-1',
+            title: 'สินค้าทดสอบ 1',
+            imageUrl: 'https://example.com/1.png',
+            affiliateUrl: 'https://shopee.co.th/item-1',
+            platform: 'shopee',
+            price: 199
+          },
+          {
+            id: 'item-2',
+            title: 'สินค้าทดสอบ 2',
+            imageUrl: 'https://example.com/2.png',
+            affiliateUrl: 'https://www.lazada.co.th/item-2',
+            platform: 'lazada'
+          },
+          {
+            id: 'item-bad',
+            title: 'ลิงก์ไม่ปลอดภัย',
+            imageUrl: 'https://example.com/bad.png',
+            affiliateUrl: 'javascript:alert(1)'
+          }
+        ]
+      });
+
+      const slotEl = document.getElementById('affiliateSlot');
+      const badgeEl = document.getElementById('affiliateSlotBadge');
+      const titleEl = document.getElementById('affiliateSlotTitle');
+      const links = document.querySelectorAll('#affiliateList a');
+
+      expect(slotEl.classList.contains('hidden')).toBe(false);
+      expect(badgeEl.textContent).toBe('โฆษณา');
+      expect(titleEl.textContent).toBe('เติมไอเทมหน้าหนาว');
+      expect(links.length).toBe(2);
+
+      expect(links[0].getAttribute('target')).toBe('_blank');
+      expect(links[0].getAttribute('rel')).toBe('noopener noreferrer sponsored');
+      expect(links[0].textContent).toContain('สินค้าทดสอบ 1');
+      expect(links[0].textContent).toContain('฿199');
+
+      expect(links[1].textContent).toContain('สินค้าทดสอบ 2');
+      expect(links[1].textContent).not.toContain('฿');
+    });
+
+    it('should trigger vibrate, gtag, and mixpanel safely on click', () => {
+      window.gtag = vi.fn();
+      window.mixpanel = { track: vi.fn() };
+
+      const item = {
+        id: 'item-click',
+        title: 'สินค้าคลิก',
+        imageUrl: 'https://example.com/1.png',
+        affiliateUrl: 'https://shopee.co.th/item-click',
+        platform: 'shopee'
+      };
+
+      app.renderAffiliateSlot({
+        slotTitle: 'แนะนำ',
+        badgeText: 'SPONSORED',
+        items: [item]
+      });
+
+      expect(document.getElementById('affiliateSlotBadge').textContent).toBe('SPONSORED');
+
+      const link = document.querySelector('#affiliateList a');
+      link.click();
+
+      expect(window.navigator.vibrate).toHaveBeenCalledWith(10);
+      expect(window.gtag).toHaveBeenCalledWith('event', 'affiliate_click', {
+        item_id: 'item-click',
+        item_name: 'สินค้าคลิก',
+        platform: 'shopee',
+        destination_url: 'https://shopee.co.th/item-click'
+      });
+      expect(window.mixpanel.track).toHaveBeenCalledWith('Affiliate Click', {
+        id: 'item-click',
+        title: 'สินค้าคลิก',
+        platform: 'shopee',
+        url: 'https://shopee.co.th/item-click'
+      });
+    });
+
+    it('should load default config from affiliate-data.js without errors', () => {
+      const defaultConfig = require('./affiliate-data.js');
+      expect(defaultConfig.items.length).toBeGreaterThanOrEqual(4);
+      app.renderAffiliateSlot(defaultConfig);
+      expect(document.querySelectorAll('#affiliateList a').length).toBe(defaultConfig.items.length);
     });
   });
 });

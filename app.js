@@ -62,11 +62,16 @@ function toggleTheme() {
   return next;
 }
 
+function initApp() {
+  initTheme();
+  renderAffiliateSlot();
+}
+
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTheme);
+    document.addEventListener('DOMContentLoaded', initApp);
   } else {
-    initTheme();
+    initApp();
   }
 }
 
@@ -379,6 +384,113 @@ function showError(msg) {
   errorEl.classList.remove('hidden');
 }
 
+function isSafeHttpUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+}
+
+function trackAffiliateClick(item) {
+  vibrate(10);
+  if (!item || typeof window === 'undefined') return false;
+
+  const payload = {
+    item_id: item.id,
+    item_name: item.title,
+    platform: item.platform || 'other',
+    destination_url: item.affiliateUrl
+  };
+
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'affiliate_click', payload);
+  }
+
+  if (window.mixpanel && typeof window.mixpanel.track === 'function') {
+    window.mixpanel.track('Affiliate Click', {
+      id: item.id,
+      title: item.title,
+      platform: item.platform || 'other',
+      url: item.affiliateUrl
+    });
+  }
+
+  return true;
+}
+
+function formatAffiliatePrice(price) {
+  if (price === undefined || price === null || price === '') return '';
+  if (typeof price === 'number' && !isNaN(price)) {
+    return `฿${price.toLocaleString('th-TH')}`;
+  }
+  return String(price);
+}
+
+function renderAffiliateSlot(config) {
+  if (typeof document === 'undefined') return;
+  const slotEl = document.getElementById('affiliateSlot');
+  const titleEl = document.getElementById('affiliateSlotTitle');
+  const badgeEl = document.getElementById('affiliateSlotBadge');
+  const listEl = document.getElementById('affiliateList');
+  if (!slotEl || !titleEl || !badgeEl || !listEl) return;
+
+  const resolvedConfig = config !== undefined
+    ? config
+    : (typeof window !== 'undefined' ? window.AFFILIATE_SLOT_CONFIG : null);
+
+  if (!resolvedConfig || !Array.isArray(resolvedConfig.items) || resolvedConfig.items.length === 0) {
+    slotEl.classList.add('hidden');
+    listEl.innerHTML = '';
+    return;
+  }
+
+  const validItems = resolvedConfig.items.filter(item => item && isSafeHttpUrl(item.affiliateUrl));
+  if (validItems.length === 0) {
+    slotEl.classList.add('hidden');
+    listEl.innerHTML = '';
+    return;
+  }
+
+  badgeEl.textContent = resolvedConfig.badgeText || 'โฆษณา';
+  titleEl.textContent = resolvedConfig.slotTitle || '';
+  listEl.innerHTML = '';
+
+  validItems.forEach((item) => {
+    const link = document.createElement('a');
+    link.href = item.affiliateUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer sponsored';
+    link.className = 'w-[128px] md:w-[140px] shrink-0 group block active:scale-[0.97] transition-transform';
+    link.addEventListener('click', () => trackAffiliateClick(item));
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'aspect-square w-full rounded-[var(--radius-md)] bg-white border border-[var(--line-hairline)] overflow-hidden p-2 flex items-center justify-center';
+
+    const img = document.createElement('img');
+    img.src = item.imageUrl || '';
+    img.alt = item.title || '';
+    img.loading = 'lazy';
+    img.className = 'w-full h-full object-contain';
+    thumbWrap.appendChild(img);
+
+    const title = document.createElement('p');
+    title.className = 'text-[12px] text-ink-primary mt-2 line-clamp-2 leading-[1.4] group-hover:text-accent-text transition-colors';
+    title.textContent = item.title || '';
+
+    link.appendChild(thumbWrap);
+    link.appendChild(title);
+
+    const formattedPrice = formatAffiliatePrice(item.price);
+    if (formattedPrice) {
+      const priceEl = document.createElement('p');
+      priceEl.className = 'text-[12px] font-mono tabular-nums font-medium text-accent-text mt-1';
+      priceEl.textContent = formattedPrice;
+      link.appendChild(priceEl);
+    }
+
+    listEl.appendChild(link);
+  });
+
+  slotEl.classList.remove('hidden');
+}
+
 // Export for tests
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
@@ -387,6 +499,7 @@ if (typeof module !== 'undefined' && module.exports) {
     toggleTheme, initTheme,
     handleCalcKeyboard, calcClick, calcClear, calcEqual, applyCalc,
     updateCalcDisplay, resetForm, comparePrice, showError,
+    renderAffiliateSlot, trackAffiliateClick,
     getCalcExpression: () => calcExpression,
     setCalcExpression: (val) => calcExpression = val,
     getProductCount: () => productCount,
