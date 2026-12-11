@@ -91,13 +91,19 @@ function addProduct() {
         <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
       </svg>
     </button>
-    <h2 class="text-[18px] font-medium mb-4 text-ink-primary flex items-center gap-2.5">
-      <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] bg-sunken text-ink-primary border border-[var(--line-hairline)]">${char}</span>
-      <span>สินค้า ${char}</span>
+    <h2 class="text-[18px] font-medium mb-4 pr-10 text-ink-primary flex items-center gap-2.5">
+      <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] bg-sunken text-ink-primary border border-[var(--line-hairline)] shrink-0">${char}</span>
+      <div class="relative flex-1 min-w-0 flex items-center">
+        <input id="name${char}" type="text" placeholder="สินค้า ${char}" maxlength="40" aria-label="ชื่อสินค้า ${char}"
+          class="w-full min-w-0 bg-transparent border-b border-transparent hover:border-[var(--line-hairline-strong)] focus:border-[var(--accent)] focus:outline-none py-0.5 pr-6 text-[18px] font-medium text-ink-primary placeholder:text-ink-primary transition-colors" />
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-ink-muted pointer-events-none absolute right-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+        </svg>
+      </div>
     </h2>
     <div class="space-y-4">
       <div>
-        <label for="price${char}" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ราคา สินค้า ${char}</label>
+        <label for="price${char}" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ราคา</label>
         <div class="relative">
           <input id="price${char}" type="number" placeholder="ราคา (บาท)" step="0.01" min="0" inputmode="decimal" required
             class="paper-input w-full px-3.5 pr-12 text-[16px]" />
@@ -110,7 +116,7 @@ function addProduct() {
         </div>
       </div>
       <div>
-        <label for="qty${char}" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ปริมาณ สินค้า ${char}</label>
+        <label for="qty${char}" class="block text-[14px] font-medium text-ink-secondary mb-1.5">ปริมาณ</label>
         <div class="relative">
           <input id="qty${char}" type="number" placeholder="ปริมาณ" step="any" min="0.0001" inputmode="decimal" required
             class="paper-input w-full px-3.5 pr-12 text-[16px]" />
@@ -274,6 +280,22 @@ function resetForm() {
   if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function getProductName(id) {
+  if (typeof document === 'undefined') return `สินค้า ${id}`;
+  const input = document.getElementById(`name${id}`);
+  const customName = input ? input.value.trim() : '';
+  return customName || `สินค้า ${id}`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function comparePrice() {
   vibrate(40);
   const container = document.getElementById('productContainer');
@@ -290,6 +312,7 @@ function comparePrice() {
 
   for (let card of cards) {
     const id = card.id.replace('card', '');
+    const name = getProductName(id);
     const price = parseFloat(document.getElementById(`price${id}`).value);
     const qty = parseFloat(document.getElementById(`qty${id}`).value);
 
@@ -299,17 +322,18 @@ function comparePrice() {
     }
 
     if (qty <= 0) {
-      showError(`ปริมาณของสินค้า ${id} ต้องมากกว่า 0`);
+      showError(`ปริมาณของ${name} ต้องมากกว่า 0`);
       return;
     }
 
     if (price < 0) {
-      showError(`ราคาของสินค้า ${id} ไม่สามารถติดลบได้`);
+      showError(`ราคาของ${name} ไม่สามารถติดลบได้`);
       return;
     }
 
     products.push({
       id: id,
+      name: name,
       unitPrice: price / qty
     });
   }
@@ -347,12 +371,12 @@ function comparePrice() {
 
     pEl.innerHTML = `
       <div class="flex justify-between items-center gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] ${isWinner ? 'bg-[var(--accent)] text-[var(--bg-canvas)]' : 'bg-sunken text-ink-primary border border-[var(--line-hairline)]'}">${p.id}</span>
-          <span class="font-medium text-ink-primary">สินค้า ${p.id}</span>
-          ${isWinner ? '<span class="label-mono px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--accent)] text-accent-text">Winner</span>' : ''}
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="label-mono px-2 py-0.5 rounded-[var(--radius-sm)] shrink-0 ${isWinner ? 'bg-[var(--accent)] text-[var(--bg-canvas)]' : 'bg-sunken text-ink-primary border border-[var(--line-hairline)]'}">${p.id}</span>
+          <span class="font-medium text-ink-primary truncate">${escapeHtml(p.name)}</span>
+          ${isWinner ? '<span class="label-mono px-2 py-0.5 rounded-[var(--radius-pill)] border border-[var(--accent)] text-accent-text shrink-0">Winner</span>' : ''}
         </div>
-        <div class="text-right">
+        <div class="text-right shrink-0">
           <span class="font-medium text-[20px] tabular-nums ${isWinner ? 'text-accent-text' : 'text-ink-primary'}">${p.unitPrice.toLocaleString('th-TH', formatOptions)}</span>
           <span class="text-[12px] text-ink-secondary font-medium ml-1">บาท/หน่วย</span>
         </div>
@@ -363,14 +387,14 @@ function comparePrice() {
   });
 
   if (winners.length === 1) {
-    winnerEl.innerText = `สินค้า ${winners[0].id} คุ้มค่าที่สุด!`;
+    winnerEl.innerText = `${winners[0].name} คุ้มค่าที่สุด!`;
     winnerEl.className = 'paper-card p-4 text-[18px] font-medium text-center border-[var(--accent)] text-ink-primary';
   } else if (winners.length === products.length) {
     winnerEl.innerText = 'ราคาเท่ากันทุกสินค้า';
     winnerEl.className = 'paper-card p-4 text-[18px] font-medium text-center text-ink-secondary';
   } else {
-    const winnerIds = winners.map(w => w.id).join(', ');
-    winnerEl.innerText = `สินค้า ${winnerIds} คุ้มค่าเท่ากัน!`;
+    const winnerNames = winners.map(w => w.name).join(', ');
+    winnerEl.innerText = `${winnerNames} คุ้มค่าเท่ากัน!`;
     winnerEl.className = 'paper-card p-4 text-[18px] font-medium text-center border-[var(--accent)] text-ink-primary';
   }
 
@@ -498,7 +522,7 @@ if (typeof module !== 'undefined' && module.exports) {
     showResetModal, closeResetModal, handleResetKeyboard,
     toggleTheme, initTheme,
     handleCalcKeyboard, calcClick, calcClear, calcEqual, applyCalc,
-    updateCalcDisplay, resetForm, comparePrice, showError,
+    updateCalcDisplay, resetForm, comparePrice, showError, getProductName,
     renderAffiliateSlot, trackAffiliateClick,
     getCalcExpression: () => calcExpression,
     setCalcExpression: (val) => calcExpression = val,

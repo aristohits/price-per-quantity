@@ -214,7 +214,7 @@ describe('App Logic', () => {
       
       app.comparePrice();
       
-      expect(document.getElementById('winner').innerText).toContain('สินค้า A, B คุ้มค่าเท่ากัน!');
+      expect(document.getElementById('winner').innerText).toContain('สินค้า A, สินค้า B คุ้มค่าเท่ากัน!');
     });
   });
 
@@ -373,6 +373,85 @@ describe('App Logic', () => {
       expect(defaultConfig.items.length).toBeGreaterThanOrEqual(4);
       app.renderAffiliateSlot(defaultConfig);
       expect(document.querySelectorAll('#affiliateList a').length).toBe(defaultConfig.items.length);
+    });
+  });
+
+  describe('Product Renaming', () => {
+    it('should return default name when input is empty or whitespace and custom name when set', () => {
+      expect(app.getProductName('A')).toBe('สินค้า A');
+      document.getElementById('nameA').value = '   ';
+      expect(app.getProductName('A')).toBe('สินค้า A');
+      document.getElementById('nameA').value = 'ขวดใหญ่ 1 ลิตร';
+      expect(app.getProductName('A')).toBe('ขวดใหญ่ 1 ลิตร');
+    });
+
+    it('should display custom product names in resultList, winner, and escape HTML', () => {
+      document.getElementById('nameA').value = 'ขวดเล็ก <500ml>';
+      document.getElementById('priceA').value = '50';
+      document.getElementById('qtyA').value = '500';
+
+      document.getElementById('nameB').value = 'แกลลอนใหญ่';
+      document.getElementById('priceB').value = '150';
+      document.getElementById('qtyB').value = '2000';
+
+      app.comparePrice();
+
+      const resultList = document.getElementById('resultList');
+      const winner = document.getElementById('winner');
+      expect(resultList.textContent).toContain('ขวดเล็ก <500ml>');
+      expect(resultList.textContent).toContain('แกลลอนใหญ่');
+      expect(resultList.querySelector('script')).toBeNull();
+      expect(winner.innerText).toBe('แกลลอนใหญ่ คุ้มค่าที่สุด!');
+    });
+
+    it('should display custom product names in partial tie winner message and dynamically added cards', () => {
+      app.addProduct(); // Add C
+      document.getElementById('nameA').value = 'แพ็ค 1';
+      document.getElementById('priceA').value = '100';
+      document.getElementById('qtyA').value = '10';
+
+      document.getElementById('nameB').value = 'แพ็ค 2';
+      document.getElementById('priceB').value = '200';
+      document.getElementById('qtyB').value = '20';
+
+      document.getElementById('nameC').value = 'แพ็ค 3';
+      document.getElementById('priceC').value = '300';
+      document.getElementById('qtyC').value = '20';
+
+      app.comparePrice();
+
+      expect(document.getElementById('winner').innerText).toBe('แพ็ค 1, แพ็ค 2 คุ้มค่าเท่ากัน!');
+    });
+
+    it('should display custom product name in validation error messages', () => {
+      document.getElementById('nameA').value = 'ซองทดลอง';
+      document.getElementById('priceA').value = '10';
+      document.getElementById('qtyA').value = '0';
+      document.getElementById('priceB').value = '20';
+      document.getElementById('qtyB').value = '2';
+
+      app.comparePrice();
+      expect(document.getElementById('errorMessage').innerText).toBe('ปริมาณของซองทดลอง ต้องมากกว่า 0');
+
+      document.getElementById('qtyA').value = '1';
+      document.getElementById('priceA').value = '-5';
+      app.comparePrice();
+      expect(document.getElementById('errorMessage').innerText).toBe('ราคาของซองทดลอง ไม่สามารถติดลบได้');
+    });
+
+    it('should revert custom names back to defaults on resetForm', () => {
+      app.addProduct(); // Add C
+      document.getElementById('nameA').value = 'ชื่อใหม่ A';
+      document.getElementById('nameB').value = 'ชื่อใหม่ B';
+      document.getElementById('nameC').value = 'ชื่อใหม่ C';
+
+      app.resetForm();
+
+      expect(document.getElementById('nameA').value).toBe('');
+      expect(document.getElementById('nameB').value).toBe('');
+      expect(app.getProductName('A')).toBe('สินค้า A');
+      expect(app.getProductName('B')).toBe('สินค้า B');
+      expect(document.getElementById('cardC')).toBeNull();
     });
   });
 });
