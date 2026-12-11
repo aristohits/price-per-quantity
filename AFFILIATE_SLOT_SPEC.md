@@ -11,7 +11,7 @@
 - **Container Theme**: Dark background (`#0b0f19` หรือใกล้เคียง `bg-slate-900`) ขอบมน (`rounded-2xl`) พร้อม padding
 - **Header Section**:
   - Badge ป้ายกำกับ: สีน้ำเงินสด (`bg-blue-600`), ตัวอักษรสีขาว หนา เล็ก (`text-xs font-semibold px-2 py-0.5 rounded`) ข้อความ: `"โฆษณา"`
-  - Header Title: ข้อความสีขาว (`text-white font-medium text-sm md:text-base`) เช่น `"เติมไอเทมหน้าหนาว"`
+  - Header Title: ข้อความสีขาว (`text-white font-medium text-sm md:text-base`) เช่น `"สินค้าแนะนำ"`
 - **Product List Layout**:
   - แนวนอนเลื่อนได้ (`flex gap-4 overflow-x-auto no-scrollbar scroll-smooth`)
   - แต่ละการ์ดความกว้างคงที่ (เช่น `w-28` ถึง `w-36` หรือ `120px - 140px`)
@@ -36,11 +36,11 @@ export interface AffiliateItem {
   affiliateUrl: string;
   platform?: 'shopee' | 'lazada' | 'direct' | 'other';
   price?: number | string;
-  tag?: string; // e.g. "เติมไอเทมหน้าหนาว"
+  tag?: string; // e.g. "สินค้าแนะนำ"
 }
 
 export interface AffiliateSlotConfig {
-  slotTitle: string; // เช่น "เติมไอเทมหน้าหนาว"
+  slotTitle: string; // เช่น "สินค้าแนะนำ"
   badgeText?: string; // ค่าเริ่มต้น: "โฆษณา"
   items: AffiliateItem[];
 }
