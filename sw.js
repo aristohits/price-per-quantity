@@ -1,4 +1,4 @@
-const CACHE_NAME = 'price-comparison-v3';
+const CACHE_NAME = 'price-comparison-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -31,9 +31,23 @@ self.addEventListener('activate', (event) => {
 
 // Fetch Event
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  const isAffiliateAsset =
+    event.request.method === 'GET' &&
+    url.origin === self.location.origin &&
+    url.pathname.includes('/assets/affiliate/');
+
   event.respondWith(
     caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
+      if (response) return response;
+
+      return fetch(event.request).then((networkResponse) => {
+        if (isAffiliateAsset && networkResponse && networkResponse.ok) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+        }
+        return networkResponse;
+      });
     })
   );
 });

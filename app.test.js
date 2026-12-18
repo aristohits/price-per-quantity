@@ -374,6 +374,27 @@ describe('App Logic', () => {
       app.renderAffiliateSlot(defaultConfig);
       expect(document.querySelectorAll('#affiliateList a').length).toBe(defaultConfig.items.length);
     });
+
+    it('should apply fallback SVG when affiliate image fails to load', () => {
+      app.renderAffiliateSlot({
+        slotTitle: 'Fallback Test',
+        items: [
+          {
+            id: 'broken-img',
+            title: 'สินค้ารูปเสีย',
+            imageUrl: './assets/affiliate/missing.webp',
+            affiliateUrl: 'https://shopee.co.th/item'
+          }
+        ]
+      });
+
+      const img = document.querySelector('#affiliateList img');
+      expect(img.getAttribute('src')).toBe('./assets/affiliate/missing.webp');
+
+      img.dispatchEvent(new window.Event('error'));
+      expect(img.dataset.fallbackApplied).toBe('1');
+      expect(img.src.startsWith('data:image/svg+xml,')).toBe(true);
+    });
   });
 
   describe('Product Renaming', () => {

@@ -447,6 +447,8 @@ function formatAffiliatePrice(price) {
   return String(price);
 }
 
+const AFFILIATE_IMAGE_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Crect width='120' height='120' rx='16' fill='%23F3F1EC'/%3E%3Crect x='30' y='34' width='60' height='52' rx='8' stroke='%238A8880' stroke-width='2.5'/%3E%3Cpath d='M38 74l14-14 10 10 12-14 12 18' stroke='%238A8880' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='48' r='5' fill='%238A8880'/%3E%3C/svg%3E";
+
 function renderAffiliateSlot(config) {
   if (typeof document === 'undefined') return;
   const slotEl = document.getElementById('affiliateSlot');
@@ -488,10 +490,15 @@ function renderAffiliateSlot(config) {
     thumbWrap.className = 'aspect-square w-full rounded-[var(--radius-md)] bg-white border border-[var(--line-hairline)] overflow-hidden p-2 flex items-center justify-center';
 
     const img = document.createElement('img');
-    img.src = item.imageUrl || '';
+    img.src = item.imageUrl || AFFILIATE_IMAGE_FALLBACK;
     img.alt = item.title || '';
     img.loading = 'lazy';
     img.className = 'w-full h-full object-contain';
+    img.addEventListener('error', () => {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = '1';
+      img.src = AFFILIATE_IMAGE_FALLBACK;
+    });
     thumbWrap.appendChild(img);
 
     const title = document.createElement('p');
