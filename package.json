@@ -4,10 +4,12 @@
   "description": "Price per quantity comparison app",
   "main": "index.html",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "optimize:images": "node scripts/convert-affiliate-images.mjs"
   },
   "devDependencies": {
     "jsdom": "^24.1.0",
+    "sharp": "^0.35.6",
     "vitest": "^1.6.0"
   }
 }
